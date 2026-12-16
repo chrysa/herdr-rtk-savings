@@ -5,28 +5,27 @@
 # CI runs the authoritative gate via pre-commit / GitHub Actions.
 PROJECT_NAME ?= herdr-rtk-savings
 SRC          ?= .
-PY           ?= python
+PY           ?= uv run --locked python
 .DEFAULT_GOAL := help
-.PHONY: help install install-dev lint format format-check typecheck test test-cov pre-commit clean ci quality-gate-baseline quality-gate-verify build dev docker-test
+.PHONY: help install install-dev lint format format-check typecheck test test-cov pre-commit clean ci quality-gate-baseline quality-gate-verify build dev docker-test lock lock-check
 
 help: ## Display this help message
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
 		| awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-22s\033[0m %s\n",$$1,$$2}'
 
-install: ## Install the package
-	@$(PY) -m pip install -e .
+install: ## Install the locked dev toolchain (uv)
+	@uv sync --locked
 
-build: ## Build the wheel and sdist
-	@$(PY) -m build
+build: ## Check the lockfile (virtual project: nothing to package)
+	@uv lock --check
 
 dev: install ## Prepare the local dev environment (editable install)
 	@echo "dev environment ready — run 'make check' or 'make test'."
 
-install-dev: ## Install the package with dev extras
-	@$(PY) -m pip install -e ".[dev]" || $(PY) -m pip install -e .
+install-dev: install ## Install the locked dev toolchain (uv)
 
 lint: ## Run ruff lint
-	@$(PY) -m ruff check $(SRC) tests 2>/dev/null || ruff check $(SRC) tests
+	@$(PY) -m ruff check $(SRC) tests
 
 format: ## Auto-format with ruff
 	@$(PY) -m ruff format $(SRC) tests
@@ -61,4 +60,10 @@ quality-gate-baseline: ## Record the quality-gate baseline (no-op until wired)
 quality-gate-verify: ## Verify against the quality-gate baseline (skips until wired)
 	@echo "quality-gate: SKIP (no baseline recorded)"
 
-ci: lint typecheck test ## Aggregate CI gate: lint + typecheck + test
+ci: lock-check lint typecheck test ## Aggregate CI gate: lint + typecheck + test
+
+lock: ## Refresh uv.lock after editing pyproject.toml
+	@uv lock
+
+lock-check: ## Fail if uv.lock is out of date with pyproject.toml
+	@uv lock --check
