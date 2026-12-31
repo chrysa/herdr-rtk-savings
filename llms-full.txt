@@ -22,10 +22,28 @@ herdr-rtk-savings — technical digest
     general-technical-writer.md
     security-auditor.md
     test-runner.md
+  commands/
+    adr-new.md
+    commit.md
+    custom-init.md
+    help-commands.md
+    issue.md
+    reviewpr.md
+    test.md
+    wf-bugfix.md
+    wf-decision.md
+    wf-feature.md
+    wf-fleet-sweep.md
+    wf-issue.md
+    wf-pr-review.md
+    wf-release-lib.md
   hooks/
     claude-config-drift.cjs
     format.py
     graphify-auto-update.cjs
+    pre-compact.sh
+    read_guard.py
+    session-context.sh
   settings.json
   skills/
     accessibility/
@@ -44,6 +62,8 @@ herdr-rtk-savings — technical digest
       reviewers/
       scripts/
     clean-architecture/
+      SKILL.md
+    cli/
       SKILL.md
     commit/
       SKILL.md
@@ -74,6 +94,12 @@ herdr-rtk-savings — technical digest
       SKILL.md
     issue/
       SKILL.md
+    plan-execute/
+      SKILL.md
+    plan-start/
+      SKILL.md
+    plan-validate/
+      SKILL.md
     plan/
       SKILL.md
     review-changes/
@@ -94,6 +120,15 @@ herdr-rtk-savings — technical digest
       SKILL.md
     verification-loop/
       SKILL.md
+  workflows/
+    README.md
+    bugfix.js
+    feature.js
+    fleet-sweep.js
+    pr-review.js
+.codex/
+  rules/
+    prism-ai-lint.rules
 .dockerignore
 .editorconfig
 .env.example
@@ -130,6 +165,7 @@ CLAUDE.md
 CODEOWNERS
 CONTRIBUTING.md
 DECISIONS.md
+DESIGN.md
 Dockerfile.test
 GLOSSARY.md
 GitVersion.yml
@@ -176,14 +212,18 @@ standards/
     testing.md
 tests/
   test_monitor.py
+uv.lock
 
 ## Key configuration
 
-(not available)
+name: herdr-rtk-savings
+requires-python: >=3.14
+version: 0.0.0
 
 ## Modules
 
 .claude/hooks/format.py
+.claude/hooks/read_guard.py
 monitor.py
 scripts/gen_context_files.py — Generate the standardised per-repo context files from the repo's own content.
 scripts/quality_gate.py
